@@ -15,6 +15,7 @@ import MobileNavigation from './MobileNavigation';
 import SearchBar from './SearchBar';
 
 const Navigation = () => {
+  console.log('Navigation component rendering');
   const navbar = useRef(null);
   const { pathname } = useLocation();
 

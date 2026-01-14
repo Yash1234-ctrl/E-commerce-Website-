@@ -18,6 +18,17 @@
   }
 }
 
+.button-gradient {
+  @extend .button;
+  background: $primary-gradient;
+  border: none;
+  @include hover-lift;
+
+  &:hover {
+    background: $secondary-gradient;
+  }
+}
+
 .button:disabled {
   opacity: .5;
 

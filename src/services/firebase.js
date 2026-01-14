@@ -2,6 +2,7 @@ import app from "firebase/app";
 import "firebase/auth";
 import "firebase/firestore";
 import "firebase/storage";
+import "firebase/database";
 import firebaseConfig from "./config";
 
 class Firebase {
@@ -10,6 +11,13 @@ class Firebase {
 
     this.storage = app.storage();
     this.db = app.firestore();
+    try {
+      this.rtdb = app.database();
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('RTDB init failed:', err);
+      throw err;
+    }
     this.auth = app.auth();
   }
 
@@ -102,6 +110,63 @@ class Firebase {
 
   // // PRODUCT ACTIONS --------------
 
+  getSampleProducts = () => [
+    {
+      id: 'sample1',
+      name: 'Salt Maalat',
+      brand: 'Salt Maalat',
+      price: 10,
+      maxQuantity: 100,
+      description: 'Delicious salt maalat',
+      keywords: ['salt', 'maalat'],
+      sizes: [1, 2, 3],
+      image: '/salt-image-1.png',
+      imageCollection: [{ id: 'img1', url: '/salt-image-1.png' }],
+      isFeatured: true,
+      isRecommended: true,
+      availableColors: ['Red', 'Blue'],
+      name_lower: 'salt maalat',
+      dateAdded: Date.now(),
+      quantity: 1
+    },
+    {
+      id: 'sample2',
+      name: 'Betsin Maalat',
+      brand: 'Betsin Maalat',
+      price: 15,
+      maxQuantity: 50,
+      description: 'Tasty betsin maalat',
+      keywords: ['betsin', 'maalat'],
+      sizes: [1, 2],
+      image: '/salt-image-2.png',
+      imageCollection: [{ id: 'img2', url: '/salt-image-2.png' }],
+      isFeatured: false,
+      isRecommended: true,
+      availableColors: ['Green'],
+      name_lower: 'betsin maalat',
+      dateAdded: Date.now(),
+      quantity: 1
+    },
+    {
+      id: 'sample3',
+      name: 'Sexbomb',
+      brand: 'Sexbomb',
+      price: 20,
+      maxQuantity: 30,
+      description: 'Spicy sexbomb',
+      keywords: ['sexbomb', 'spicy'],
+      sizes: [1],
+      image: '/salt-image-3.png',
+      imageCollection: [{ id: 'img3', url: '/salt-image-3.png' }],
+      isFeatured: true,
+      isRecommended: false,
+      availableColors: ['Yellow'],
+      name_lower: 'sexbomb',
+      dateAdded: Date.now(),
+      quantity: 1
+    }
+  ];
+
   getSingleProduct = (id) => this.db.collection("products").doc(id).get();
 
   getProducts = (lastRefKey) => {
@@ -124,7 +189,7 @@ class Firebase {
             );
             const lastKey = snapshot.docs[snapshot.docs.length - 1];
 
-            resolve({ products, lastKey });
+            resolve({ products: products.length > 0 ? products : this.getSampleProducts(), lastKey });
           } catch (e) {
             reject(e?.message || ":( Failed to fetch products.");
           }
@@ -151,7 +216,7 @@ class Firebase {
               );
               const lastKey = snapshot.docs[snapshot.docs.length - 1];
 
-              resolve({ products, lastKey, total });
+              resolve({ products: products.length > 0 ? products : this.getSampleProducts(), lastKey, total: total > 0 ? total : this.getSampleProducts().length });
             }
           } catch (e) {
             if (didTimeout) return;
@@ -230,19 +295,41 @@ class Firebase {
     });
   };
 
-  getFeaturedProducts = (itemsCount = 12) =>
-    this.db
+  getFeaturedProducts = async (itemsCount = 12) => {
+    const docs = await this.db
       .collection("products")
       .where("isFeatured", "==", true)
       .limit(itemsCount)
       .get();
 
-  getRecommendedProducts = (itemsCount = 12) =>
-    this.db
+    if (docs.empty) {
+      // Return sample featured products
+      const samples = this.getSampleProducts().filter(p => p.isFeatured);
+      return {
+        empty: false,
+        forEach: (cb) => samples.forEach(s => cb({ ref: { id: s.id }, data: () => s }))
+      };
+    }
+    return docs;
+  };
+
+  getRecommendedProducts = async (itemsCount = 12) => {
+    const docs = await this.db
       .collection("products")
       .where("isRecommended", "==", true)
       .limit(itemsCount)
       .get();
+
+    if (docs.empty) {
+      // Return sample recommended products
+      const samples = this.getSampleProducts().filter(p => p.isRecommended);
+      return {
+        empty: false,
+        forEach: (cb) => samples.forEach(s => cb({ ref: { id: s.id }, data: () => s }))
+      };
+    }
+    return docs;
+  };
 
   addProduct = (id, product) =>
     this.db.collection("products").doc(id).set(product);
@@ -262,6 +349,24 @@ class Firebase {
     this.db.collection("products").doc(id).update(updates);
 
   removeProduct = (id) => this.db.collection("products").doc(id).delete();
+
+  // Realtime Database (RTDB) helper methods -----------------
+  getRTRef = (path) => this.rtdb.ref(path);
+
+  getRTData = (path) =>
+    this.rtdb
+      .ref(path)
+      .once("value")
+      .then((snap) => snap.val());
+
+  setRTData = (path, data) => this.rtdb.ref(path).set(data);
+
+  pushRTData = (path, data) => this.rtdb.ref(path).push(data);
+
+  onRTValue = (path, callback) =>
+    this.rtdb.ref(path).on("value", (snap) => callback(snap.val()));
+
+  offRTValue = (path, callback) => this.rtdb.ref(path).off("value", callback);
 }
 
 const firebaseInstance = new Firebase();

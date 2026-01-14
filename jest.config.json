@@ -5,5 +5,13 @@
   ],
   "snapshotSerializers": [
       "enzyme-to-json/serializer"
-  ]
+  ],
+  "moduleNameMapper": {
+    "^@/services/firebase$": "<rootDir>/test/__mocks__/services/firebase.js",
+    "^@/(.*)\\.(jpg|jpeg|png|gif|svg)$": "<rootDir>/test/__mocks__/fileMock.js",
+    "^@/(.*)$": "<rootDir>/src/$1",
+    "^firebase$": "<rootDir>/test/__mocks__/firebaseLibMock.js",
+    "^firebase/(.*)$": "<rootDir>/test/__mocks__/firebaseLibMock.js",
+    "\\.(jpg|jpeg|png|gif|svg)$": "<rootDir>/test/__mocks__/fileMock.js"
+  }
 }

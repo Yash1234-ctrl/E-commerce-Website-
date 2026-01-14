@@ -6,6 +6,9 @@
   --nav-bg: #f8f8f8;
   --nav-bg-scrolled: #fff; 
   --nav-bg-shadow: 0 5px 10px rgba(0, 0, 0, .02);
+  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
 }
 
 $nav-bg: #f8f8f8;
@@ -35,6 +38,19 @@ $yellow: rgb(228, 165, 31);
 $gray-01: #3a3a3a;
 $gray-10: #818181;
 $gray-20: #b6b6b6;
+
+// Vibrant colors
+$primary: #667eea;
+$secondary: #764ba2;
+$accent: #4facfe;
+$success: #00f2fe;
+$warning: #f5576c;
+$info: #f093fb;
+
+// Gradients
+$primary-gradient: linear-gradient(135deg, $primary 0%, $secondary 100%);
+$secondary-gradient: linear-gradient(135deg, $info 0%, $warning 100%);
+$accent-gradient: linear-gradient(135deg, $accent 0%, $success 100%);
 
 // Buttons
 $button-color: #101010;

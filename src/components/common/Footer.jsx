@@ -18,7 +18,7 @@ const Footer = () => {
           <span>
             Developed by
             {' '}
-            <a href="https://github.com/jgudo">JULIUS GUEVARRA</a>
+            <a href="https://github.com/yashinamdar">EYECARE</a>
           </span>
         </strong>
       </div>
@@ -28,14 +28,6 @@ const Footer = () => {
           &copy;&nbsp;
           {new Date().getFullYear()}
         </h5>
-      </div>
-      <div className="footer-col-3">
-        <strong>
-          <span>
-            Fork this project &nbsp;
-            <a href="https://github.com/jgudo/ecommerce-react">HERE</a>
-          </span>
-        </strong>
       </div>
     </footer>
   );

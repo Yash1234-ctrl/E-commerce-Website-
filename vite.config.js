@@ -12,6 +12,8 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src')
     }
   },
+  // Serve files from the existing `static` folder as Vite's public dir
+  publicDir: 'static',
   server: {
     port: 3000
   }

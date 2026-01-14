@@ -69,6 +69,12 @@ h6 {
   width: 100%;
 }
 
+// DEBUG: make all images visually obvious while debugging
+img {
+  outline: 2px solid rgba(255, 128, 0, 0.95) !important;
+  background: rgba(0,0,0,0.03) !important;
+}
+
 .content {
   width: 100%;
   min-height: 100vh;
