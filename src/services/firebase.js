@@ -285,7 +285,15 @@ class Firebase {
               hash[product.id] = product;
             });
 
-            resolve({ products: Object.values(hash), lastKey });
+            const firestoreProducts = Object.values(hash);
+
+            // If no products from Firestore, use filtered sample products
+            const products = firestoreProducts.length > 0 ? firestoreProducts : this.getSampleProducts().filter(product =>
+              product.name_lower.includes(searchKey.toLowerCase()) ||
+              product.keywords.some(keyword => keyword.toLowerCase().includes(searchKey.toLowerCase()))
+            );
+
+            resolve({ products, lastKey });
           }
         } catch (e) {
           if (didTimeout) return;

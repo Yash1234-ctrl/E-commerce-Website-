@@ -51,7 +51,7 @@ BasketItemControl.propTypes = {
     maxQuantity: PropType.number,
     description: PropType.string,
     keywords: PropType.arrayOf(PropType.string),
-    selectedSize: PropType.string,
+    selectedSize: PropType.oneOfType([PropType.string, PropType.number]),
     selectedColor: PropType.string,
     imageCollection: PropType.arrayOf(PropType.string),
     sizes: PropType.arrayOf(PropType.number),

@@ -58,7 +58,9 @@ export const displayActionMessage = (msg, status = 'info') => {
 
   setTimeout(() => {
     try {
-      document.body.removeChild(div);
+      if (div.parentNode) {
+        document.body.removeChild(div);
+      }
     } catch (e) {
       console.log(e);
     }

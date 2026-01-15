@@ -36,6 +36,14 @@ const SignIn = ({ history }) => {
     dispatch(setAuthenticating(false));
   }, []);
 
+  useEffect(() => {
+    if (authStatus?.success) {
+      setTimeout(() => {
+        history.push('/');
+      }, 1000);
+    }
+  }, [authStatus, history]);
+
   const onSignUp = () => history.push(SIGNUP);
 
   const onSubmitForm = (form) => {
@@ -129,6 +137,10 @@ const SignIn = ({ history }) => {
             <SocialLogin isLoading={isAuthenticating} />
           </div>
           <div className="auth-message">
+            <span className="auth-info" style={{ fontSize: '12px', color: '#888' }}>
+              Demo: email: demo@example.com, password: demo123
+            </span>
+            <br />
             <span className="auth-info">
               <strong>Don&apos;t have an account?</strong>
             </span>

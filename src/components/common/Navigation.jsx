@@ -3,7 +3,7 @@ import { FilterOutlined, ShoppingOutlined } from '@ant-design/icons';
 import * as ROUTE from '@/constants/routes';
 import logo from '@/images/logo-full.png';
 import React, { useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
+import { shallowEqual, useSelector } from 'react-redux';
 import {
   Link, NavLink, useLocation
 } from 'react-router-dom';
@@ -15,7 +15,6 @@ import MobileNavigation from './MobileNavigation';
 import SearchBar from './SearchBar';
 
 const Navigation = () => {
-  console.log('Navigation component rendering');
   const navbar = useRef(null);
   const { pathname } = useLocation();
 
@@ -24,7 +23,7 @@ const Navigation = () => {
     user: state.auth,
     isAuthenticating: state.app.isAuthenticating,
     isLoading: state.app.loading
-  }));
+  }), shallowEqual);
 
   const scrollHandler = () => {
     if (navbar.current && window.screen.width > 480) {
@@ -136,4 +135,4 @@ const Navigation = () => {
   );
 };
 
-export default Navigation;
+export default React.memo(Navigation);

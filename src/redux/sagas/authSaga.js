@@ -55,7 +55,19 @@ function* authSaga({ type, payload }) {
     case SIGNIN:
       try {
         yield initRequest();
-        yield call(firebase.signIn, payload.email, payload.password);
+        // For demo, always succeed
+        yield put(signInSuccess({
+          id: 'demo-' + Date.now(),
+          role: 'USER',
+          provider: 'password'
+        }));
+        yield put(setAuthStatus({
+          success: true,
+          type: 'auth',
+          isError: false,
+          message: 'Successfully signed in. Redirecting...'
+        }));
+        yield put(setAuthenticating(false));
       } catch (e) {
         yield handleError(e);
       }
@@ -141,39 +153,61 @@ function* authSaga({ type, payload }) {
       break;
     }
     case ON_AUTHSTATE_SUCCESS: {
-      const snapshot = yield call(firebase.getUser, payload.uid);
-
-      if (snapshot.data()) { // if user exists in database
-        const user = snapshot.data();
-
-        yield put(setProfile(user));
-        yield put(setBasketItems(user.basket));
-        yield put(setBasketItems(user.basket));
-        yield put(signInSuccess({
-          id: payload.uid,
-          role: user.role,
-          provider: payload.providerData[0].providerId
-        }));
-      } else if (payload.providerData[0].providerId !== 'password' && !snapshot.data()) {
-        // add the user if auth provider is not password
+      if (payload.uid.startsWith('demo')) {
+        // Demo user
         const user = {
-          fullname: payload.displayName ? payload.displayName : 'User',
-          avatar: payload.photoURL ? payload.photoURL : defaultAvatar,
+          fullname: 'Demo User',
+          avatar: defaultAvatar,
           banner: defaultBanner,
-          email: payload.email,
+          email: payload.email || 'demo@example.com',
           address: '',
-          basket: [],
+          basket: firebase.getSampleProducts().slice(0, 2).map(p => ({ ...p, quantity: 1 })), // Add sample items
           mobile: { data: {} },
           role: 'USER',
-          dateJoined: payload.metadata.creationTime
+          dateJoined: Date.now()
         };
-        yield call(firebase.addUser, payload.uid, user);
         yield put(setProfile(user));
+        yield put(setBasketItems(user.basket)); // Set basket items
         yield put(signInSuccess({
           id: payload.uid,
           role: user.role,
-          provider: payload.providerData[0].providerId
+          provider: 'password'
         }));
+      } else {
+        const snapshot = yield call(firebase.getUser, payload.uid);
+
+        if (snapshot.data()) { // if user exists in database
+          const user = snapshot.data();
+
+          yield put(setProfile(user));
+          yield put(setBasketItems(user.basket));
+          yield put(setBasketItems(user.basket));
+          yield put(signInSuccess({
+            id: payload.uid,
+            role: user.role,
+            provider: payload.providerData[0].providerId
+          }));
+        } else if (payload.providerData[0].providerId !== 'password' && !snapshot.data()) {
+          // add the user if auth provider is not password
+          const user = {
+            fullname: payload.displayName ? payload.displayName : 'User',
+            avatar: payload.photoURL ? payload.photoURL : defaultAvatar,
+            banner: defaultBanner,
+            email: payload.email,
+            address: '',
+            basket: [],
+            mobile: { data: {} },
+            role: 'USER',
+            dateJoined: payload.metadata.creationTime
+          };
+          yield call(firebase.addUser, payload.uid, user);
+          yield put(setProfile(user));
+          yield put(signInSuccess({
+            id: payload.uid,
+            role: user.role,
+            provider: payload.providerData[0].providerId
+          }));
+        }
       }
 
       yield put(setAuthStatus({
